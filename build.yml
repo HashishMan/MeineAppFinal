@@ -5,36 +5,21 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
     - uses: actions/checkout@v4
-    
-    - name: Set up Java
-      uses: actions/setup-java@v3
-      with:
-        distribution: 'temurin'
-        java-version: '17'
-        
-    - name: Set up Android SDK
-      uses: android-actions/setup-android@v2
-      
-    - name: Install exact Android Tools
-      run: |
-        sdkmanager "platform-tools" "platforms;android-31" "build-tools;31.0.0" "ndk;23.1.7779620"
-        
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
         python-version: '3.10'
-        
-    - name: Install Buildozer
+    - name: Install dependencies
       run: |
+        sudo apt update
+        sudo apt install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
         pip3 install --user --upgrade buildozer cython virtualenv
-        
+    - name: Clear Cache
+      run: rm -rf ~/.buildozer
     - name: Build with Buildozer
       run: |
         export PATH=$PATH:$HOME/.local/bin
-        export ANDROIDSDK=$ANDROID_HOME
-        export ANDROIDNDK=$ANDROID_HOME/ndk/23.1.7779620
         buildozer -v android debug
-        
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
